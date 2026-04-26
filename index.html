@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Préstamos</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1a2744;
+    --navy-light: #243358;
+    --gold: #c9973a;
+    --gold-light: #e8b85a;
+    --cream: #fdf6e9;
+    --cream-dark: #f5ecd5;
+    --white: #ffffff;
+    --text: #1a2744;
+    --text-muted: #6b7a99;
+    --green: #2d7a5f;
+    --green-light: #e8f5ef;
+    --red: #c0392b;
+    --border: #ddd5c0;
+    --shadow: 0 4px 24px rgba(26,39,68,0.10);
+    --shadow-lg: 0 12px 48px rgba(26,39,68,0.16);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--navy);
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 280px; height: 280px;
+    border-radius: 50%;
+    background: rgba(201,151,58,0.12);
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: 10%;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: rgba(201,151,58,0.07);
+  }
+  .header-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 40px 32px 36px;
+    position: relative;
+    z-index: 1;
+  }
+  .header-badge {
+    display: inline-block;
+    background: rgba(201,151,58,0.18);
+    border: 1px solid rgba(201,151,58,0.4);
+    color: var(--gold-light);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(24px, 4vw, 38px);
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+  header h1 span { color: var(--gold-light); }
+  header p {
+    color: rgba(255,255,255,0.55);
+    font-size: 14px;
+    font-weight: 300;
+  }
+
+  /* ── MAIN LAYOUT ── */
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 32px 20px 60px;
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--white);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+  .card-header {
+    background: var(--navy);
+    padding: 16px 28px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .card-header .icon {
+    width: 32px; height: 32px;
+    background: rgba(201,151,58,0.2);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .card-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--white);
+  }
+  .card-body { padding: 28px; }
+
+  /* ── INPUT GRID ── */
+  .input-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+  }
+  .field { display: flex; flex-direction: column; gap: 7px; }
+  .field label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+  .input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .input-prefix, .input-suffix {
+    position: absolute;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+  .input-prefix { left: 14px; }
+  .input-suffix { right: 14px; }
+  .field input, .field select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+    background: var(--cream);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    appearance: none;
+  }
+  .field input:focus, .field select:focus {
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(201,151,58,0.12);
+    background: var(--white);
+  }
+  .has-prefix input { padding-left: 36px; }
+  .has-suffix input { padding-right: 40px; }
+
+  /* ── SUMMARY CARDS ── */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 600px) { .summary-grid { grid-template-columns: 1fr; } }
+  .summary-item {
+    background: var(--white);
+    border-radius: 14px;
+    padding: 20px 22px;
+    box-shadow: var(--shadow);
+    border-top: 3px solid var(--border);
+    transition: transform 0.2s;
+  }
+  .summary-item.highlight { border-top-color: var(--gold); }
+  .summary-item.green { border-top-color: var(--green); }
+  .summary-item.red { border-top-color: var(--red); }
+  .summary-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  .summary-value {
+    font-family: 'DM Mono', monospace;
+    font-size: clamp(18px, 2.5vw, 24px);
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .summary-item.highlight .summary-value { color: var(--gold); }
+  .summary-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* ── TABLE ── */
+  .table-wrap { overflow-x: auto; border-radius: 12px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+  thead tr {
+    background: var(--navy);
+  }
+  thead th {
+    padding: 13px 16px;
+    text-align: right;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.75);
+    white-space: nowrap;
+  }
+  thead th:first-child { text-align: center; }
+  thead th:last-child { text-align: center; }
+
+  tbody tr {
+    border-bottom: 1px solid var(--cream-dark);
+    transition: background 0.15s;
+  }
+  tbody tr:nth-child(even) { background: var(--cream); }
+  tbody tr:hover { background: #fff3d6; }
+  tbody tr.period-zero { background: var(--cream-dark); font-style: italic; }
+
+  tbody td {
+    padding: 12px 16px;
+    text-align: right;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--text);
+  }
+  tbody td:first-child {
+    text-align: center;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    color: var(--navy);
+    font-size: 13px;
+  }
+  tbody td.month-cell {
+    text-align: center;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 12px;
+  }
+  .month-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: var(--cream-dark);
+    color: var(--navy);
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .month-badge.first {
+    background: var(--gold);
+    color: var(--white);
+  }
+
+  /* amort highlight */
+  .amort-pos { color: var(--green); }
+  .interest-col { color: #8B4513; }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--text-muted);
+  }
+  .empty-state .big { font-size: 40px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; }
+
+  /* ── CALC BUTTON ── */
+  .btn-calc {
+    width: 100%;
+    padding: 16px;
+    background: var(--navy);
+    color: var(--white);
+    border: none;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+    margin-top: 20px;
+    box-shadow: 0 4px 16px rgba(26,39,68,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .btn-calc:hover {
+    background: var(--navy-light);
+    box-shadow: 0 6px 24px rgba(26,39,68,0.28);
+    transform: translateY(-1px);
+  }
+  .btn-calc:active { transform: translateY(0); }
+  .btn-calc .arrow { font-size: 18px; transition: transform 0.2s; }
+  .btn-calc:hover .arrow { transform: translateX(4px); }
+
+  /* ── INFO BOX ── */
+  .info-box {
+    background: linear-gradient(135deg, #e8f5ef, #d4ede3);
+    border: 1px solid #b8dece;
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .info-icon { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+  .info-text { font-size: 13px; color: var(--green); line-height: 1.6; }
+  .info-text strong { display: block; margin-bottom: 2px; font-size: 14px; }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 24px;
+    font-size: 12px;
+    color: var(--text-muted);
+    border-top: 1px solid var(--cream-dark);
+  }
+  footer span { color: var(--gold); font-weight: 600; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate-in { animation: fadeUp 0.4s ease both; }
+  .delay-1 { animation-delay: 0.05s; }
+  .delay-2 { animation-delay: 0.10s; }
+  .delay-3 { animation-delay: 0.15s; }
+
+  @media (max-width: 640px) {
+    .card-body { padding: 20px 16px; }
+    .header-inner { padding: 28px 20px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-badge">Herramienta Financiera</div>
+    <h1>Calculadora de <span>Préstamos</span></h1>
+    <p>Tabla de amortización con interés sobre saldo reducido</p>
+  </div>
+</header>
+
+<main>
+
+  <!-- INPUT CARD -->
+  <div class="card animate-in">
+    <div class="card-header">
+      <div class="icon">⚙️</div>
+      <h2>Parámetros del Préstamo</h2>
+    </div>
+    <div class="card-body">
+      <div class="input-grid">
+
+        <div class="field">
+          <label>Valor del Préstamo</label>
+          <div class="input-wrap has-prefix">
+            <span class="input-prefix">$</span>
+            <input type="number" id="monto" value="8000000" min="0" step="100000" placeholder="8000000">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Tasa de Interés</label>
+          <div class="input-wrap has-suffix">
+            <input type="number" id="tasa" value="3" min="0" max="100" step="0.01" placeholder="3">
+            <span class="input-suffix">%</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Tipo de Tasa</label>
+          <div class="input-wrap">
+            <select id="tipo-tasa">
+              <option value="mensual" selected>Mensual</option>
+              <option value="anual-ea">Anual E.A. (efectiva)</option>
+              <option value="anual-nom">Anual Nominal</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Número de Meses</label>
+          <div class="input-wrap">
+            <input type="number" id="meses" value="7" min="1" max="360" step="1" placeholder="12">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Fecha Primer Pago</label>
+          <div class="input-wrap">
+            <input type="month" id="fecha-inicio" value="2026-04">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Nombre del Deudor</label>
+          <div class="input-wrap">
+            <input type="text" id="nombre" value="Anderson" placeholder="Nombre">
+          </div>
+        </div>
+
+      </div>
+
+      <button class="btn-calc" onclick="calcular()">
+        Calcular tabla de amortización
+        <span class="arrow">→</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- SUMMARY -->
+  <div id="resumen-wrap" style="display:none">
+    <div class="summary-grid animate-in delay-1">
+      <div class="summary-item highlight">
+        <div class="summary-label">Cuota Mensual Fija</div>
+        <div class="summary-value" id="s-cuota">—</div>
+        <div class="summary-sub">Pago constante cada mes</div>
+      </div>
+      <div class="summary-item green">
+        <div class="summary-label">Total a Pagar</div>
+        <div class="summary-value" id="s-total">—</div>
+        <div class="summary-sub" id="s-meses-label">— meses</div>
+      </div>
+      <div class="summary-item red">
+        <div class="summary-label">Total Intereses</div>
+        <div class="summary-value" id="s-intereses">—</div>
+        <div class="summary-sub" id="s-pct-intereses">—% del préstamo</div>
+      </div>
+    </div>
+
+    <div class="info-box animate-in delay-2">
+      <div class="info-icon">💡</div>
+      <div class="info-text">
+        <strong id="info-title">Información del cálculo</strong>
+        <span id="info-desc"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABLE CARD -->
+  <div class="card animate-in delay-3">
+    <div class="card-header">
+      <div class="icon">📋</div>
+      <h2>Tabla de Amortización — <span id="tabla-nombre" style="color:var(--gold-light);font-family:'DM Sans'">—</span></h2>
+    </div>
+    <div class="card-body" style="padding:0">
+      <div class="table-wrap">
+        <div id="tabla-contenido">
+          <div class="empty-state">
+            <div class="big">📊</div>
+            <p>Ingresa los datos y presiona <strong>Calcular</strong> para ver la tabla</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Calculadora de Préstamos · Interés sobre saldo reducido · <span>Escuela de Alexandria</span>
+</footer>
+
+<script>
+  const MESES_ES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio",
+                    "Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+
+  function fmt(n) {
+    return new Intl.NumberFormat('es-CO', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }).format(n);
+  }
+
+  function getTasaMensual() {
+    const tasa = parseFloat(document.getElementById('tasa').value) / 100;
+    const tipo = document.getElementById('tipo-tasa').value;
+    if (tipo === 'mensual') return tasa;
+    if (tipo === 'anual-ea') return Math.pow(1 + tasa, 1/12) - 1;
+    if (tipo === 'anual-nom') return tasa / 12;
+    return tasa;
+  }
+
+  function calcular() {
+    const monto  = parseFloat(document.getElementById('monto').value);
+    const meses  = parseInt(document.getElementById('meses').value);
+    const nombre = document.getElementById('nombre').value || 'Deudor';
+    const fechaVal = document.getElementById('fecha-inicio').value; // "2026-04"
+    const tasaM = getTasaMensual();
+    const tipoTasa = document.getElementById('tipo-tasa').value;
+    const tasaOriginal = parseFloat(document.getElementById('tasa').value);
+
+    if (!monto || !meses || !tasaM || meses < 1 || monto <= 0) {
+      alert('Por favor completa todos los campos correctamente.');
+      return;
+    }
+
+    // PMT formula
+    const cuota = monto * tasaM / (1 - Math.pow(1 + tasaM, -meses));
+    const totalPagado = cuota * meses;
+    const totalIntereses = totalPagado - monto;
+    const pctIntereses = (totalIntereses / monto * 100).toFixed(1);
+
+    // Parse start month
+    let [yr, mo] = fechaVal ? fechaVal.split('-').map(Number) : [2026, 4];
+    // mo is 1-based
+
+    // Summary
+    document.getElementById('resumen-wrap').style.display = 'block';
+    document.getElementById('s-cuota').textContent = '$ ' + fmt(cuota);
+    document.getElementById('s-total').textContent = '$ ' + fmt(totalPagado);
+    document.getElementById('s-intereses').textContent = '$ ' + fmt(totalIntereses);
+    document.getElementById('s-meses-label').textContent = meses + ' cuotas';
+    document.getElementById('s-pct-intereses').textContent = pctIntereses + '% del préstamo';
+    document.getElementById('tabla-nombre').textContent = nombre;
+
+    // Info desc
+    let tipoLabel = tipoTasa === 'mensual' ? `${tasaOriginal}% mensual` :
+                    tipoTasa === 'anual-ea' ? `${tasaOriginal}% E.A. → ${(tasaM*100).toFixed(4)}% mensual` :
+                    `${tasaOriginal}% nominal anual → ${(tasaM*100).toFixed(4)}% mensual`;
+    document.getElementById('info-title').textContent = `Préstamo de $ ${fmt(monto)} · ${meses} meses`;
+    document.getElementById('info-desc').textContent =
+      `Tasa aplicada: ${tipoLabel}. La cuota es fija cada mes; al inicio pagas más interés y menos capital, al final es al revés.`;
+
+    // Build table rows
+    let rows = '';
+    // Period 0
+    rows += `<tr class="period-zero">
+      <td>0</td>
+      <td colspan="4" style="text-align:center;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text-muted)">Saldo inicial del préstamo</td>
+      <td>$ ${fmt(monto)}</td>
+      <td class="month-cell">—</td>
+    </tr>`;
+
+    let saldo = monto;
+    for (let i = 1; i <= meses; i++) {
+      const interes = saldo * tasaM;
+      let amort, cuotaFila;
+      if (i < meses) {
+        cuotaFila = cuota;
+        amort = cuota - interes;
+      } else {
+        // Last period: pay remaining balance
+        amort = saldo;
+        cuotaFila = saldo + interes;
+      }
+      const saldoFinal = Math.max(0, saldo - amort);
+
+      // Month
+      const mIdx = ((mo - 1 + (i - 1)) % 12);
+      const mesNombre = MESES_ES[mIdx];
+      const isFirst = i === 1;
+
+      rows += `<tr>
+        <td>${i}</td>
+        <td>$ ${fmt(saldo)}</td>
+        <td class="interest-col">$ ${fmt(interes)}</td>
+        <td class="amort-pos">$ ${fmt(amort)}</td>
+        <td><strong>$ ${fmt(cuotaFila)}</strong></td>
+        <td>$ ${fmt(saldoFinal)}</td>
+        <td class="month-cell"><span class="month-badge ${isFirst ? 'first' : ''}">${mesNombre}</span></td>
+      </tr>`;
+
+      saldo = saldoFinal;
+    }
+
+    document.getElementById('tabla-contenido').innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Período</th>
+            <th>Saldo Inicial</th>
+            <th>Interés</th>
+            <th>Amortización</th>
+            <th>Cuota</th>
+            <th>Saldo Final</th>
+            <th>Mes</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+
+    // Scroll to results
+    document.getElementById('resumen-wrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // Auto-calculate on load
+  window.addEventListener('load', calcular);
+
+  // Recalculate on Enter key
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') calcular();
+  });
+</script>
+
+</body>
+</html>
